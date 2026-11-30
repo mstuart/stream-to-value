@@ -203,3 +203,31 @@ test("streamToArray - preserves chunk types", async (t) => {
   const result = await streamToArray(stream);
   t.deepEqual(result, ["string", 42, null]);
 });
+
+for (const consume of [
+  streamToString,
+  streamToUint8Array,
+  streamToJson,
+  streamToArray,
+]) {
+  test(`${consume.name} propagates upstream errors and releases the reader`, async (t) => {
+    const error = new Error("source failed");
+    let first = true;
+    const stream = new ReadableStream(
+      {
+        pull(controller) {
+          if (first) {
+            first = false;
+            controller.enqueue("42");
+          } else {
+            controller.error(error);
+          }
+        },
+      },
+      { highWaterMark: 0 }
+    );
+
+    t.is(await t.throwsAsync(() => consume(stream)), error);
+    t.false(stream.locked);
+  });
+}

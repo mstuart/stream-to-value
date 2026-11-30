@@ -38,6 +38,8 @@ console.log(data);
 
 ## API
 
+Each consumer rejects with the original error if the source stream fails, rather than returning partial content. The stream's reader lock is released after failure.
+
 ### streamToString(readableStream)
 
 String chunks and UTF-8 byte chunks can be mixed. Pending incomplete bytes are flushed before each nonempty string chunk, preserving source order. Empty strings do not interrupt split UTF-8 characters, and later byte-order marks remain part of the content.
