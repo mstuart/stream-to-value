@@ -57,6 +57,7 @@ The stream to consume.
 ### streamToUint8Array(readableStream)
 
 Consume a `ReadableStream` into a single `Uint8Array`.
+DataView chunks contribute the bytes within their view, in byte order.
 
 Returns a `Promise<Uint8Array>`.
 

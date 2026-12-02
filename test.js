@@ -110,6 +110,14 @@ test("streamToUint8Array - empty stream", async (t) => {
   t.deepEqual(result, new Uint8Array([]));
 });
 
+test("streamToUint8Array - reads DataView chunks in byte order", async (t) => {
+  const buffer = new Uint8Array([10, 20, 30, 40]);
+  const view = new DataView(buffer.buffer, 1, 2);
+  const stream = ReadableStream.from([view, new Uint8Array([50])]);
+  const result = await streamToUint8Array(stream);
+  t.deepEqual(result, new Uint8Array([20, 30, 50]));
+});
+
 test("streamToUint8Array - string chunks are encoded", async (t) => {
   const stream = createStringStream("hi");
   const result = await streamToUint8Array(stream);
