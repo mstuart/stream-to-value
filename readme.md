@@ -57,6 +57,7 @@ The stream to consume.
 ### streamToUint8Array(readableStream)
 
 Consume a `ReadableStream` into a single `Uint8Array`.
+DataView chunks contribute the bytes within their view, in byte order.
 
 Returns a `Promise<Uint8Array>`.
 
@@ -80,13 +81,15 @@ The stream to consume.
 
 ### streamToArray(readableStream)
 
-Consume a `ReadableStream` into an array of chunks.
+Consume a `ReadableStream` into an array of chunks in source order. Object
+chunks retain their identity; they are not cloned or deduplicated.
 
-Returns a `Promise<unknown[]>`.
+Returns a `Promise<T[]>`, where `T` is the stream's chunk type (or `unknown`
+when the chunk type is unknown).
 
 #### readableStream
 
-Type: `ReadableStream`
+Type: `ReadableStream<T>`
 
 The stream to consume.
 

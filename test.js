@@ -110,6 +110,14 @@ test("streamToUint8Array - empty stream", async (t) => {
   t.deepEqual(result, new Uint8Array([]));
 });
 
+test("streamToUint8Array - reads DataView chunks in byte order", async (t) => {
+  const buffer = new Uint8Array([10, 20, 30, 40]);
+  const view = new DataView(buffer.buffer, 1, 2);
+  const stream = ReadableStream.from([view, new Uint8Array([50])]);
+  const result = await streamToUint8Array(stream);
+  t.deepEqual(result, new Uint8Array([20, 30, 50]));
+});
+
 test("streamToUint8Array - string chunks are encoded", async (t) => {
   const stream = createStringStream("hi");
   const result = await streamToUint8Array(stream);
@@ -202,6 +210,19 @@ test("streamToArray - preserves chunk types", async (t) => {
   });
   const result = await streamToArray(stream);
   t.deepEqual(result, ["string", 42, null]);
+});
+
+test("streamToArray preserves object references and repeated chunks", async (t) => {
+  const first = { value: 1 };
+  const second = { value: 2 };
+  const result = await streamToArray(
+    ReadableStream.from([first, second, first])
+  );
+
+  t.is(result.length, 3);
+  t.is(result[0], first);
+  t.is(result[1], second);
+  t.is(result[2], first);
 });
 
 for (const consume of [

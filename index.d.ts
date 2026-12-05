@@ -24,6 +24,7 @@ export function streamToString(readableStream: ReadableStream): Promise<string>;
 
 /**
 Consume a `ReadableStream` into a `Uint8Array`.
+DataView chunks contribute the bytes within their view.
 
 @param readableStream - The stream to consume.
 @returns The concatenated bytes.
@@ -71,7 +72,7 @@ await streamToJson(stream);
 export function streamToJson(readableStream: ReadableStream): Promise<unknown>;
 
 /**
-Consume a `ReadableStream` into an array of chunks.
+Consume a `ReadableStream` into an array of chunks in source order, preserving object references.
 
 @param readableStream - The stream to consume.
 @returns An array of all chunks from the stream.
