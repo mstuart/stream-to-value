@@ -212,6 +212,19 @@ test("streamToArray - preserves chunk types", async (t) => {
   t.deepEqual(result, ["string", 42, null]);
 });
 
+test("streamToArray preserves object references and repeated chunks", async (t) => {
+  const first = { value: 1 };
+  const second = { value: 2 };
+  const result = await streamToArray(
+    ReadableStream.from([first, second, first])
+  );
+
+  t.is(result.length, 3);
+  t.is(result[0], first);
+  t.is(result[1], second);
+  t.is(result[2], first);
+});
+
 for (const consume of [
   streamToString,
   streamToUint8Array,
