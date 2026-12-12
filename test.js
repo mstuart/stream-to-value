@@ -252,3 +252,17 @@ for (const consume of [
     t.false(stream.locked);
   });
 }
+
+test("streamToUint8Array snapshots a reused ArrayBuffer on each read", async (t) => {
+  const bytes = new Uint8Array([10, 20]);
+  function* chunks() {
+    yield bytes.buffer;
+    bytes.set([30, 40]);
+    yield bytes.buffer;
+  }
+
+  t.deepEqual(
+    await streamToUint8Array(ReadableStream.from(chunks())),
+    new Uint8Array([10, 20, 30, 40])
+  );
+});
