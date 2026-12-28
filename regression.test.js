@@ -1,5 +1,6 @@
+import { runInNewContext } from "node:vm";
 import test from "ava";
-import { streamToString } from "./index.js";
+import { streamToString, streamToUint8Array } from "./index.js";
 
 test("mixed string chunks flush pending UTF-8 bytes in source order", async (t) => {
   const stream = new ReadableStream({
@@ -46,4 +47,16 @@ test("the leading byte-order mark is still stripped from the first byte run", as
     },
   });
   t.is(await streamToString(stream), "prefixb");
+});
+
+test("collects the visible bytes of a DataView from another realm", async (t) => {
+  const [view, typedArray] = runInNewContext(`[
+    new DataView(new Uint8Array([10, 20, 30, 40]).buffer, 1, 2),
+    new Uint8Array([50]),
+  ]`);
+  const result = await streamToUint8Array(
+    ReadableStream.from([view, typedArray])
+  );
+
+  t.deepEqual(result, new Uint8Array([20, 30, 50]));
 });
