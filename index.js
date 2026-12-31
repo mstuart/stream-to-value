@@ -1,17 +1,3 @@
-// Use the intrinsic tag getter so views from another realm are recognized
-// even when their constructors differ from the current realm's constructors.
-const getTypedArrayTag = Object.getOwnPropertyDescriptor(
-  Object.getPrototypeOf(Uint8Array.prototype),
-  Symbol.toStringTag
-).get;
-
-function isDataView(value) {
-  return (
-    ArrayBuffer.isView(value) &&
-    Reflect.apply(getTypedArrayTag, value, []) === undefined
-  );
-}
-
 /**
 Consume a `ReadableStream` into a string.
 
@@ -69,14 +55,13 @@ export async function streamToUint8Array(readableStream) {
         append(encoder.encode(text));
       }
     } else {
-      let bytes = isDataView(chunk)
-        ? new Uint8Array(
-            new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength)
-          )
+      const view = ArrayBuffer.isView(chunk)
+        ? new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength)
         : new Uint8Array(chunk);
-      if (bytes.buffer === chunk) {
-        bytes = bytes.slice();
-      }
+      const bytes =
+        ArrayBuffer.isView(chunk) || view.buffer === chunk
+          ? view.slice()
+          : view;
       if (bytes.length > 0 && pendingSurrogate) {
         append(encoder.encode(pendingSurrogate));
         pendingSurrogate = "";

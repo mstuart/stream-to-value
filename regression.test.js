@@ -60,3 +60,16 @@ test("collects the visible bytes of a DataView from another realm", async (t) =>
 
   t.deepEqual(result, new Uint8Array([20, 30, 50]));
 });
+
+test("collects the visible bytes of wider and BigInt typed arrays", async (t) => {
+  const first = new Uint8Array([10, 20, 30, 40, 50, 60]);
+  const second = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
+  const view = new Uint16Array(first.buffer, 2, 2);
+  const bigintView = new BigInt64Array(second.buffer);
+
+  const result = await streamToUint8Array(
+    ReadableStream.from([view, bigintView])
+  );
+
+  t.deepEqual(result, new Uint8Array([30, 40, 50, 60, ...second]));
+});
