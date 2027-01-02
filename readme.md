@@ -93,6 +93,7 @@ The stream to consume.
 ### streamToUint8Array(readableStream)
 
 Consume a `ReadableStream` into a single `Uint8Array`.
+The stream may contain strings, `ArrayBuffer`, `SharedArrayBuffer`, or views of buffers. Other chunk types reject the promise with a `TypeError`.
 Typed array and DataView chunks contribute the raw bytes within their view, in byte order.
 
 Returns a `Promise<Uint8Array>`.
