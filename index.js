@@ -57,11 +57,8 @@ export async function streamToUint8Array(readableStream) {
     } else {
       const view = ArrayBuffer.isView(chunk)
         ? new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength)
-        : new Uint8Array(chunk);
-      const bytes =
-        ArrayBuffer.isView(chunk) || view.buffer === chunk
-          ? view.slice()
-          : view;
+        : new Uint8Array(new DataView(chunk).buffer);
+      const bytes = view.slice();
       if (bytes.length > 0 && pendingSurrogate) {
         append(encoder.encode(pendingSurrogate));
         pendingSurrogate = "";

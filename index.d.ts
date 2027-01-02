@@ -24,7 +24,7 @@ export function streamToString(readableStream: ReadableStream): Promise<string>;
 
 /**
 Consume a `ReadableStream` into a `Uint8Array`.
-Typed array and DataView chunks contribute the bytes within their view.
+Accepts strings, ArrayBuffers, SharedArrayBuffers, and views. Typed array and DataView chunks contribute the bytes within their view.
 
 @param readableStream - The stream to consume.
 @returns The concatenated bytes.

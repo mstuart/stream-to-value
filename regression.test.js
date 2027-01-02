@@ -61,6 +61,24 @@ test("collects the visible bytes of a DataView from another realm", async (t) =>
   t.deepEqual(result, new Uint8Array([20, 30, 50]));
 });
 
+test("rejects stream chunks that are neither strings nor buffers", async (t) => {
+  for (const chunk of [3, { length: 1, 0: 42 }]) {
+    // biome-ignore lint/performance/noAwaitInLoops: Verify each independent stream rejects.
+    await t.throwsAsync(streamToUint8Array(ReadableStream.from([chunk])), {
+      instanceOf: TypeError,
+    });
+  }
+});
+
+test("collects raw buffers from another realm", async (t) => {
+  const buffers = runInNewContext(`[
+    new Uint8Array([21, 22]).buffer,
+    new Uint8Array(new SharedArrayBuffer(1)).fill(23).buffer,
+  ]`);
+  const result = await streamToUint8Array(ReadableStream.from(buffers));
+  t.deepEqual(result, new Uint8Array([21, 22, 23]));
+});
+
 test("collects the visible bytes of wider and BigInt typed arrays", async (t) => {
   const first = new Uint8Array([10, 20, 30, 40, 50, 60]);
   const second = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
